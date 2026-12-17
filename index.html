@@ -125,6 +125,12 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
 .copyChip{margin-top:6px;height:30px;padding:0 14px;background:var(--bg-chip-copy);color:#001D35;font-size:13px;font-weight:500;border-radius:9999px;display:inline-flex;align-items:center;gap:6px;transition:transform 80ms ease}
 .copyChip:active{transform:scale(0.96)}
 .copyChip svg{width:15px;height:15px;fill:#001D35}
+.attachThumb{position:relative;width:56px;height:56px;border-radius:10px;overflow:hidden;border:1px solid var(--border-attachment);flex:0 0 auto}
+.attachThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.attachThumb button{position:absolute;top:2px;right:2px;width:18px;height:18px;border-radius:50%;background:rgba(0,0,0,.55);color:#fff;font-size:12px;line-height:1;display:flex;align-items:center;justify-content:center}
+#readerText a{color:#0B57D0}
+#readerImages img{max-width:100%;border-radius:12px;margin-top:14px;display:block}
+.snippet a{color:#0B57D0;text-decoration:none}
 
 .emptyNote{padding:36px 24px;text-align:center;color:var(--text-tertiary);font-size:14px;line-height:21px}
 
@@ -378,6 +384,8 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
   </div>
 </div>
 
+<input type="file" id="imgPicker" accept="image/*" multiple hidden>
+
 <!-- Discard confirm -->
 <div id="discardScrim">
   <div id="discardCard">
@@ -417,7 +425,7 @@ const inbox = [
   body:"Thanks for your inquiry.\n\nThe sample listing you asked about is still displayed in the Real Estate section. All listings there are samples for layout.\n\n(This is sample data in a design preview.)"},
  {id:6,sender:"Kosher Web Deals",initial:"K",color:"steel",unread:true,starred:false,time:"Tue",
   subject:"Today's Specials just updated",snippet:"New store specials were added this morning — take a look before they end…",
-  body:"Today's Specials were refreshed in this sample inbox.\n\nOpen the Specials section on Kosher Web to see the real board.\n\n(This is sample data in a design preview.)"},
+  body:"Today's Specials were refreshed in this sample inbox.\n\nSee the full board here: https://kosherweb.app\n\n(This is sample data in a design preview.)"},
  {id:7,sender:"Shabbos List",initial:"S",color:"violet",unread:false,starred:true,time:"Mon",
   subject:"Reminder: finish your Shabbos list",snippet:"A few items on your list are still unchecked for this week…",
   body:"Friendly reminder: your sample Shabbos list still has unchecked items.\n\n(This is sample data in a design preview.)"},
@@ -445,6 +453,13 @@ let toastTimer = null, snackTimer = null;
 const $ = s => document.querySelector(s);
 function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
 function starSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'; }
+function linkify(text){
+  const esc = String(text||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  return esc.replace(/((https?:\/\/|www\.)[^\s<]+)/g, m=>{
+    const href = m.startsWith("www.") ? "https://"+m : m;
+    return `<a href="${href}" target="_blank" rel="noopener" style="color:#0B57D0;text-decoration:none">${m}</a>`;
+  });
+}
 
 /* ================= Inbox render ================= */
 function currentList(){
@@ -472,6 +487,7 @@ function render(){
     let extras = "";
     if(m.attach) extras += `<span class="attachChip"><span class="pdfBadge">PDF</span><span class="attachLabel">${m.attach}</span></span>`;
     if(m.code) extras += `<button class="copyChip" data-code="${m.code}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span>Copy code: ${m.code}</span></button>`;
+    if(m.images && m.images.length) extras += `<span class="attachChip"><img src="${m.images[0].url}" style="width:20px;height:20px;border-radius:4px;object-fit:cover"><span class="attachLabel">${m.images.length} photo${m.images.length>1?"s":""}</span></span>`;
     html += `<div class="rowWrap" data-id="${m.id}">
       <div class="swipeTray archive">Archive</div><div class="swipeTray delete">Delete</div>
       <div class="mailRow" data-id="${m.id}">
@@ -480,7 +496,7 @@ function render(){
           <div class="rowTop"><span class="sender ${w}">${m.sender}</span>${m.count?`<span class="threadCount">${m.count}</span>`:""}
             <span class="rowTime"><span class="time ${w}">${m.time}</span><span class="unreadDot ${m.unread?"on":""}"></span></span></div>
           <div class="subject ${w}">${m.subject}</div>
-          <div class="rowBottom"><div class="rowExtras"><div class="snippet">${m.snippet}</div>${extras}</div>
+          <div class="rowBottom"><div class="rowExtras"><div class="snippet">${linkify(m.snippet)}</div>${extras}</div>
           <button class="starBtn ${m.starred?"starred":""}" data-star="${m.id}" aria-label="Star">${starSVG()}</button></div>
         </div>
       </div></div>`;
@@ -505,6 +521,7 @@ function bindRows(){
     });
     const end = e=>{
       if(!dragging) return; dragging=false; row.classList.remove("pressed");
+      if(e.target.closest && e.target.closest("a")){ row.style.transform=""; dx=0; return; }
       const id = +row.dataset.id;
       if(dx>110){ archiveMsg(id); }
       else if(dx<-110){ deleteMsg(id); }
@@ -560,7 +577,9 @@ function openReader(id){
   $("#readerTime").textContent = m.time + " · to demo@kosherweb.app";
   const av = $("#readerAvatar");
   av.textContent = m.initial; av.style.background = AV_COLORS[m.color]||"#2B7BB9";
-  $("#readerText").textContent = m.body || m.snippet;
+  let rhtml = linkify(m.body || m.snippet);
+  if(m.images && m.images.length) rhtml += `<div id="readerImages">${m.images.map(im=>`<img src="${im.url}" alt="">`).join("")}</div>`;
+  $("#readerText").innerHTML = rhtml;
   $("#readerStar").style.color = m.starred ? "#FBBC04" : "#5E5E5E";
   $("#reader").classList.add("open");
   render();
@@ -641,7 +660,7 @@ function updateCaret(){
   if(empty) $("#toInput").style.minWidth = "8px"; else $("#toInput").style.minWidth = "90px";
 }
 function composeDirty(){
-  return recipients.length || $("#toInput").value.trim() || $("#subjectInput").value.trim() || $("#bodyInput").value.trim() || $("#ccInput").value.trim() || $("#bccInput").value.trim();
+  return recipients.length || pendingImages.length || $("#toInput").value.trim() || $("#subjectInput").value.trim() || $("#bodyInput").value.trim() || $("#ccInput").value.trim() || $("#bccInput").value.trim();
 }
 function validateSend(){
   const typed = $("#toInput").value.trim();
@@ -652,6 +671,7 @@ function openCompose(prefill){
   scrim.classList.remove("closing"); scrim.classList.add("open");
   if(prefill){
     recipients = prefill.recipients||[]; renderChips();
+    pendingImages = prefill.images||[]; renderAttachRow();
     $("#subjectInput").value = prefill.subject||"";
     $("#bodyInput").value = prefill.body||"";
   }
@@ -666,7 +686,7 @@ function resetCompose(){
   recipients = []; renderChips();
   ["toInput","ccInput","bccInput","subjectInput","bodyInput"].forEach(id=>$("#"+id).value="");
   $("#ccBlock").style.display="none"; $("#ccChevron").classList.remove("open");
-  $("#attachRow").innerHTML=""; $("#attachRow").classList.remove("on");
+  pendingImages.forEach(im=>URL.revokeObjectURL(im.url)); pendingImages=[]; renderAttachRow();
   validateSend(); updateCaret();
 }
 $("#fab").addEventListener("click", ()=>openCompose());
@@ -682,14 +702,26 @@ $("#ccBtn").addEventListener("click", ()=>{
   b.style.display = open ? "block" : "none";
   $("#ccChevron").classList.toggle("open", open);
 });
-$("#attachBtn").addEventListener("click", ()=>{
-  const row = $("#attachRow"); row.classList.add("on");
-  const chip = document.createElement("span");
-  chip.className = "attachChip";
-  chip.innerHTML = `<span class="pdfBadge">PDF</span><span class="attachLabel">sample-attachment.pdf</span><button style="color:var(--text-tertiary);font-size:14px">×</button>`;
-  chip.querySelector("button").addEventListener("click", ()=>{ chip.remove(); if(!row.children.length) row.classList.remove("on"); });
-  row.appendChild(chip);
-  toast("Sample attachment added (no real file)");
+let pendingImages = [];
+function renderAttachRow(){
+  const row = $("#attachRow");
+  row.innerHTML = "";
+  row.classList.toggle("on", pendingImages.length>0);
+  pendingImages.forEach((im,i)=>{
+    const t = document.createElement("span");
+    t.className = "attachThumb";
+    t.innerHTML = `<img src="${im.url}" alt=""><button aria-label="Remove photo">×</button>`;
+    t.querySelector("button").addEventListener("click", ()=>{ URL.revokeObjectURL(im.url); pendingImages.splice(i,1); renderAttachRow(); });
+    row.appendChild(t);
+  });
+}
+$("#attachBtn").addEventListener("click", ()=>{ $("#imgPicker").click(); });
+$("#imgPicker").addEventListener("change", e=>{
+  const files = Array.from(e.target.files||[]);
+  files.forEach(f=>{ if(f.type.startsWith("image/")) pendingImages.push({url:URL.createObjectURL(f), name:f.name}); });
+  e.target.value = "";
+  renderAttachRow();
+  if(files.length) toast(files.length + (files.length>1 ? " photos attached" : " photo attached"));
 });
 $("#aiBtn").addEventListener("click", ()=>toast("Writing help is a demo in this preview"));
 $("#moreBtn").addEventListener("click", e=>{ e.stopPropagation(); $("#moreMenu").classList.toggle("open"); });
@@ -715,14 +747,16 @@ $("#sendBtn").addEventListener("click", ()=>{
   const typed = $("#toInput").value.trim();
   if(typed && /.+@.+\..+/.test(typed)){ addRecipient({name:typed, initial:typed[0].toUpperCase(), color:"steel", email:typed}); $("#toInput").value=""; }
   if(!recipients.length){ toast("Add a recipient first"); $("#toInput").focus(); return; }
+  const imgs = pendingImages; pendingImages = [];
   const msg = {
     id: ++uid,
     sender: "To: " + recipients.map(r=>r.name).join(", "),
     initial: "Y", color: "steel", unread:false, starred:false,
     time: "Now",
     subject: $("#subjectInput").value.trim() || "(no subject)",
-    snippet: ($("#bodyInput").value.trim() || "").slice(0,80),
+    snippet: ($("#bodyInput").value.trim() || (imgs.length ? "Photo" : "")).slice(0,80),
     body: $("#bodyInput").value,
+    images: imgs,
     recipients: recipients.slice()
   };
   sentBox.unshift(msg); lastSent = msg;
@@ -737,7 +771,7 @@ $("#undoBtn").addEventListener("click", ()=>{
   if(!lastSent) return;
   const i = sentBox.findIndex(m=>m.id===lastSent.id);
   if(i>=0) sentBox.splice(i,1);
-  const draft = { recipients:lastSent.recipients||[], subject:lastSent.subject==="(no subject)"?"":lastSent.subject, body:lastSent.body||"" };
+  const draft = { recipients:lastSent.recipients||[], subject:lastSent.subject==="(no subject)"?"":lastSent.subject, body:lastSent.body||"", images:lastSent.images||[] };
   lastSent = null;
   render();
   openCompose(draft);
@@ -746,7 +780,9 @@ $("#undoBtn").addEventListener("click", ()=>{
 renderSuggestions();
 render();
 updateCaret();
-if(new URLSearchParams(location.search).has("compose")) openCompose();
+const _qs = new URLSearchParams(location.search);
+if(_qs.has("compose")) openCompose();
+if(_qs.has("read")) openReader(+_qs.get("read"));
 </script>
 </body>
 </html>
