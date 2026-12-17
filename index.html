@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Messages — Gmail-style Preview (Sample Data)</title>
+<style>
+:root{
+  --bg-app:#FFFFFF;
+  --bg-surface-search:#EAF1FB;
+  --bg-surface-compose:#FFFFFF;
+  --bg-scrim:rgba(0,0,0,0.35);
+  --bg-bottom-nav:rgba(242,246,252,0.94);
+  --bg-nav-pill-active:#C2E7FF;
+  --bg-fab:#C2E7FF;
+  --bg-fab-hover:#B3DCF8;
+  --bg-chip-copy:#D3E3FD;
+  --bg-chip-attachment:#FFFFFF;
+  --bg-badge-new-green:#188038;
+  --bg-badge-red:#B3261E;
+  --bg-row-pressed:#F1F3F4;
+  --border-row-divider:#F1F3F4;
+  --border-compose-divider:#E0E3E1;
+  --border-attachment:#C4C7C5;
+  --border-compose-toolbar:#E0E3E1;
+  --text-primary:#1F1F1F;
+  --text-secondary:#444746;
+  --text-tertiary:#5E5E5E;
+  --text-unread-blue:#0B57D0;
+  --text-on-fab:#001D35;
+  --text-on-badge:#FFFFFF;
+  --text-pdf-red:#EA4335;
+  --radius-search-pill:9999px;
+  --radius-fab:16px;
+  --radius-compose-modal:20px;
+  --radius-chip:8px;
+  --radius-badge-pill:9999px;
+  --radius-avatar:50%;
+  --shadow-fab:0 4px 8px 3px rgba(0,0,0,0.15),0 1px 3px rgba(0,0,0,0.30);
+  --shadow-compose-modal:0 12px 32px rgba(0,0,0,0.22),0 2px 6px rgba(0,0,0,0.10);
+  --blur-bottom-nav:blur(18px) saturate(180%);
+  --ease-standard:cubic-bezier(0.2,0.0,0,1.0);
+  --ease-emphasized:cubic-bezier(0.05,0.7,0.1,1.0);
+  --duration-fast:150ms;
+  --duration-modal:280ms;
+  --duration-ripple:200ms;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{font-family:Roboto,-apple-system,'Segoe UI',Arial,sans-serif;background:var(--bg-app);color:var(--text-primary);overflow:hidden}
+button{font-family:inherit;background:none;border:none;cursor:pointer;color:inherit}
+input,textarea{font-family:inherit;border:none;outline:none;background:none;color:var(--text-primary)}
+::-webkit-scrollbar{width:0;height:0}
+
+#app{display:flex;flex-direction:column;height:100dvh;max-width:820px;margin:0 auto;position:relative;background:#fff}
+
+/* ---------- Preview badge ---------- */
+#previewBadge{display:flex;justify-content:center;padding:6px 0 0}
+#previewBadge span{font-size:11px;font-weight:600;letter-spacing:.4px;color:#7a4b00;background:#fef7e0;border:1px solid #f3d27a;border-radius:9999px;padding:3px 12px}
+
+/* ---------- Search bar (points 1-12) ---------- */
+#searchWrap{padding:8px 16px;flex:0 0 auto}
+#searchPill{height:48px;background:var(--bg-surface-search);border-radius:var(--radius-search-pill);display:flex;align-items:center;padding:0 8px 0 4px;transition:box-shadow var(--duration-fast) var(--ease-standard)}
+#searchPill.scrolled{box-shadow:0 1px 3px rgba(0,0,0,0.08)}
+.iconBtn{width:44px;height:44px;min-width:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--text-secondary)}
+.iconBtn:active{background:rgba(0,0,0,0.06)}
+.iconBtn svg{width:24px;height:24px;fill:currentColor}
+#searchInput{flex:1;font-size:16px;font-weight:400;line-height:24px;letter-spacing:.15px;color:var(--text-primary);padding-left:4px;caret-color:var(--text-unread-blue);min-width:0}
+#searchInput::placeholder{color:var(--text-secondary)}
+#accountAvatar{width:44px;height:44px;min-width:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+#accountAvatar .ring{width:32px;height:32px;border-radius:50%;padding:2px;background:conic-gradient(#4285F4 0 25%,#EA4335 0 50%,#FBBC05 0 75%,#34A853 0 100%)}
+#accountAvatar .inner{width:100%;height:100%;border-radius:50%;background:#fff;padding:2px}
+#accountAvatar .face{width:100%;height:100%;border-radius:50%;background:#7B1FA2;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:500}
+
+/* ---------- Mail list ---------- */
+#mailScroll{flex:1;overflow-y:auto;padding-bottom:170px;overscroll-behavior:contain}
+.pane{display:none}
+.pane.active{display:block}
+
+.rowWrap{position:relative;overflow:hidden}
+.swipeTray{position:absolute;inset:0;display:flex;align-items:center;padding:0 24px;font-size:14px;font-weight:600;color:#fff;opacity:0}
+.swipeTray.archive{background:#188038;justify-content:flex-start}
+.swipeTray.delete{background:#EA4335;justify-content:flex-end}
+.mailRow{position:relative;background:#fff;display:flex;padding:12px 16px;min-height:72px;border-bottom:1px solid var(--border-row-divider);cursor:pointer;transition:background 120ms ease;touch-action:pan-y}
+.mailRow.pressed{background:var(--bg-row-pressed)}
+.avatar{width:40px;height:40px;min-width:40px;border-radius:var(--radius-avatar);margin-top:2px;margin-right:16px;display:flex;align-items:center;justify-content:center;color:#fff;font-size:18px;font-weight:500;overflow:hidden}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.rowMain{flex:1;min-width:0}
+.rowTop{display:flex;align-items:baseline}
+.sender{font-size:15px;line-height:20px;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sender.unread{font-weight:700;color:var(--text-primary)}
+.sender.read{font-weight:400;color:var(--text-secondary)}
+.threadCount{font-size:13px;font-weight:400;color:var(--text-tertiary);margin-left:6px}
+.rowTime{margin-left:auto;display:flex;align-items:center;flex:0 0 auto;padding-left:8px}
+.time{font-size:12px;white-space:nowrap}
+.time.unread{font-weight:700;color:var(--text-primary)}
+.time.read{font-weight:400;color:var(--text-tertiary)}
+.unreadDot{width:6px;height:6px;border-radius:50%;background:var(--text-unread-blue);margin-left:6px;display:none}
+.unreadDot.on{display:block}
+.subject{font-size:14px;line-height:20px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.subject.unread{font-weight:700}
+.subject.read{font-weight:400}
+.snippet{font-size:14px;font-weight:400;line-height:20px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rowBottom{display:flex;align-items:flex-end}
+.rowExtras{flex:1;min-width:0}
+.starBtn{width:40px;height:40px;margin:-8px -10px -12px 0;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.starBtn svg{width:20px;height:20px;fill:none;stroke:#5E5E5E;stroke-width:1.5}
+.starBtn.starred svg{fill:#FBBC04;stroke:#FBBC04}
+@keyframes starPop{0%{transform:scale(1)}45%{transform:scale(1.25)}100%{transform:scale(1)}}
+.starBtn.pop svg{animation:starPop 200ms var(--ease-emphasized)}
+
+/* Promotions row (29-33) */
+.promoRow{display:flex;align-items:center;padding:12px 16px;min-height:72px;border-bottom:1px solid var(--border-row-divider);cursor:pointer}
+.promoRow:active{background:var(--bg-row-pressed)}
+.promoIconSlot{width:40px;height:40px;min-width:40px;margin-right:16px;display:flex;align-items:center;justify-content:center}
+.promoIconSlot svg{width:22px;height:22px;fill:#188038}
+.promoTitle{font-size:15px;font-weight:700;color:var(--text-primary);line-height:20px}
+.promoSub{font-size:13px;font-weight:400;color:var(--text-secondary);line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.promoBadge{margin-left:auto;background:var(--bg-badge-new-green);color:var(--text-on-badge);font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-badge-pill);white-space:nowrap}
+
+/* Chips (34-37) */
+.attachChip{margin-top:6px;height:28px;padding:0 10px 0 8px;border:1px solid var(--border-attachment);border-radius:var(--radius-chip);display:inline-flex;align-items:center;gap:6px;background:var(--bg-chip-attachment);max-width:100%}
+.pdfBadge{width:14px;height:14px;border-radius:3px;background:var(--text-pdf-red);color:#fff;font-size:6.5px;font-weight:700;display:flex;align-items:center;justify-content:center;letter-spacing:.2px}
+.attachLabel{font-size:12px;font-weight:500;color:var(--text-secondary);max-width:140px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.copyChip{margin-top:6px;height:30px;padding:0 14px;background:var(--bg-chip-copy);color:#001D35;font-size:13px;font-weight:500;border-radius:9999px;display:inline-flex;align-items:center;gap:6px;transition:transform 80ms ease}
+.copyChip:active{transform:scale(0.96)}
+.copyChip svg{width:15px;height:15px;fill:#001D35}
+
+.emptyNote{padding:36px 24px;text-align:center;color:var(--text-tertiary);font-size:14px;line-height:21px}
+
+/* ---------- FAB (38-46) ---------- */
+#fab{position:absolute;right:16px;bottom:84px;height:56px;padding:0 20px 0 16px;border-radius:var(--radius-fab);background:var(--bg-fab);color:var(--text-on-fab);box-shadow:var(--shadow-fab);display:flex;align-items:center;gap:12px;font-size:15px;font-weight:600;letter-spacing:.1px;transition:all 220ms var(--ease-standard);z-index:30;overflow:hidden}
+#fab svg{width:20px;height:20px;min-width:20px;fill:var(--text-on-fab)}
+#fab:active{background:var(--bg-fab-hover);transform:scale(0.95)}
+#fab.collapsed{width:56px;padding:0;justify-content:center}
+#fab.collapsed .fabLabel{display:none}
+
+/* ---------- Bottom nav (47-58) ---------- */
+#bottomNav{position:absolute;left:0;right:0;bottom:0;height:calc(68px + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);background:var(--bg-bottom-nav);backdrop-filter:var(--blur-bottom-nav);-webkit-backdrop-filter:var(--blur-bottom-nav);border-top:.5px solid rgba(0,0,0,0.08);display:flex;z-index:25}
+.navTab{flex:1;display:flex;align-items:center;justify-content:center;position:relative}
+.navPill{width:64px;height:32px;border-radius:16px;display:flex;align-items:center;justify-content:center;position:relative;transition:background var(--duration-fast) var(--ease-emphasized)}
+.navTab.active .navPill{background:var(--bg-nav-pill-active)}
+.navPill svg{width:24px;height:24px;fill:#444746}
+.navTab.active .navPill svg{fill:#001D35}
+.navBadge{position:absolute;top:-4px;right:6px;background:var(--bg-badge-red);color:var(--text-on-badge);font-size:10px;font-weight:700;height:16px;min-width:16px;padding:0 5px;border-radius:9999px;display:flex;align-items:center;justify-content:center}
+
+/* ---------- Drawer ---------- */
+#drawerScrim{position:fixed;inset:0;background:var(--bg-scrim);opacity:0;pointer-events:none;transition:opacity 200ms var(--ease-standard);z-index:40}
+#drawerScrim.open{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;left:0;bottom:0;width:280px;max-width:84vw;background:#fff;z-index:41;transform:translateX(-100%);transition:transform 240ms var(--ease-emphasized);padding:20px 12px;box-shadow:2px 0 12px rgba(0,0,0,0.12)}
+#drawer.open{transform:translateX(0)}
+#drawer h2{font-size:16px;font-weight:500;color:#B3261E;padding:4px 12px 16px}
+.folderItem{display:flex;align-items:center;gap:16px;padding:11px 12px;border-radius:0 9999px 9999px 0;font-size:14px;color:var(--text-primary);width:100%;text-align:left}
+.folderItem svg{width:20px;height:20px;fill:var(--text-secondary)}
+.folderItem.sel{background:var(--bg-surface-search);font-weight:600}
+.folderItem .cnt{margin-left:auto;font-size:12px;color:var(--text-tertiary)}
+#drawer .foot{margin-top:18px;padding:0 12px;font-size:12px;color:var(--text-tertiary);line-height:18px}
+
+/* ---------- Reader ---------- */
+#reader{position:fixed;inset:0;background:#fff;z-index:35;display:none;flex-direction:column}
+#reader.open{display:flex}
+#readerBar{display:flex;align-items:center;padding:6px 8px;gap:4px}
+#readerBody{flex:1;overflow-y:auto;padding:8px 20px 40px;max-width:720px;width:100%;margin:0 auto}
+#readerSubject{font-size:20px;font-weight:400;line-height:28px;margin:10px 0 18px}
+#readerMeta{display:flex;gap:12px;align-items:flex-start;margin-bottom:20px}
+#readerText{font-size:15px;line-height:24px;color:var(--text-primary);white-space:pre-wrap}
+
+/* ---------- Compose modal (59-110) ---------- */
+#composeScrim{position:fixed;inset:0;background:var(--bg-scrim);z-index:50;display:none;align-items:center;justify-content:center;padding:24px}
+#composeScrim.open{display:flex}
+#composeSheet{background:var(--bg-surface-compose);border-radius:var(--radius-compose-modal);box-shadow:var(--shadow-compose-modal);width:min(560px,calc(100vw - 48px));min-height:520px;max-height:82vh;display:flex;flex-direction:column;overflow:hidden}
+#composeScrim.open #composeSheet{animation:sheetIn var(--duration-modal) var(--ease-emphasized)}
+#composeScrim.closing #composeSheet{animation:sheetOut 200ms var(--ease-standard) forwards}
+@keyframes sheetIn{from{opacity:0;transform:translateY(24px) scale(0.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes sheetOut{from{opacity:1;transform:translateY(0) scale(1)}to{opacity:0;transform:translateY(16px) scale(0.97)}}
+#composeHead{height:56px;padding:0 12px 0 8px;display:flex;align-items:center;justify-content:space-between;flex:0 0 auto}
+#composeHead .iconBtn{width:44px;height:44px}
+#toolPill{background:#F0F4F9;border-radius:9999px;height:40px;padding:0 4px;display:flex;align-items:center;gap:2px}
+.toolBtn{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+.toolBtn:active{background:rgba(0,0,0,0.06)}
+.toolBtn svg{width:20px;height:20px;fill:#444746}
+#sendBtn svg{fill:#444746;transition:fill var(--duration-fast)}
+#sendBtn.valid svg{fill:#0B57D0}
+.cRow{display:flex;align-items:center;padding:12px 16px;min-height:48px}
+.cLabel{font-size:15px;font-weight:400;color:var(--text-tertiary);width:44px;flex:0 0 auto}
+.cDivider{border-bottom:1px solid var(--border-compose-divider)}
+#toField{flex:1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;min-width:0}
+#toInput{flex:1;min-width:90px;font-size:15px;caret-color:var(--text-unread-blue)}
+.fakeCaret{width:2px;height:20px;background:var(--text-unread-blue);animation:blink 1s step-end infinite;display:none}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.recipChip{border:1px solid #C4C7C5;border-radius:9999px;height:28px;padding:0 10px 0 4px;display:inline-flex;align-items:center;gap:6px;font-size:13px}
+.recipChip .mini{width:20px;height:20px;border-radius:50%;color:#fff;font-size:11px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.recipChip button{font-size:15px;color:var(--text-tertiary);line-height:1;padding:0 2px}
+#ccChevron{transition:transform 200ms var(--ease-standard)}
+#ccChevron.open{transform:rotate(180deg)}
+#suggestHead{padding:4px 16px 12px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:500;color:var(--text-tertiary)}
+#suggestHead svg{width:14px;height:14px;fill:var(--text-tertiary)}
+#suggestRow{display:flex;gap:16px;overflow-x:auto;padding:0 16px 16px;scrollbar-width:none}
+#suggestRow::-webkit-scrollbar{display:none}
+.sugg{width:64px;min-width:64px;display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.sugg .sAvatar{width:48px;height:48px;border-radius:50%;color:#fff;font-size:20px;font-weight:500;display:flex;align-items:center;justify-content:center;transition:transform 100ms ease}
+.sugg:active .sAvatar{transform:scale(0.92)}
+.sugg .sName{font-size:12px;font-weight:400;line-height:16px;color:var(--text-primary);margin-top:6px;text-align:center;max-height:32px;overflow:hidden}
+.cInput{flex:1;font-size:15px;min-width:0}
+.cInput::placeholder{color:var(--text-tertiary)}
+#bodyInput{flex:1;width:100%;padding:16px;font-size:16px;line-height:24px;resize:none;min-height:220px}
+#bodyInput::placeholder{color:var(--text-tertiary)}
+#attachRow{display:none;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
+#attachRow.on{display:flex}
+#moreMenu{position:absolute;top:52px;right:12px;background:#fff;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,0.22);padding:6px 0;display:none;z-index:5;min-width:190px}
+#moreMenu.open{display:block}
+#moreMenu button{display:block;width:100%;text-align:left;padding:10px 16px;font-size:14px}
+#moreMenu button:active{background:var(--bg-row-pressed)}
+
+/* ---------- Discard dialog ---------- */
+#discardScrim{position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:60;display:none;align-items:center;justify-content:center;padding:32px}
+#discardScrim.open{display:flex}
+#discardCard{background:#fff;border-radius:20px;padding:22px;width:min(340px,100%)}
+#discardCard h3{font-size:17px;font-weight:500;margin-bottom:10px}
+#discardCard p{font-size:14px;color:var(--text-secondary);line-height:20px;margin-bottom:18px}
+#discardCard .dBtns{display:flex;justify-content:flex-end;gap:8px}
+#discardCard .dBtns button{padding:9px 14px;border-radius:9999px;font-size:14px;font-weight:500;color:#0B57D0}
+#discardCard .dBtns button:active{background:#EAF1FB}
+
+/* ---------- Snackbar / toast ---------- */
+#snackbar{position:fixed;left:50%;transform:translate(-50%,20px);bottom:84px;background:#303030;color:#fff;font-size:14px;padding:12px 18px;border-radius:8px;display:flex;align-items:center;gap:18px;opacity:0;pointer-events:none;transition:all 220ms var(--ease-standard);z-index:70;box-shadow:0 4px 12px rgba(0,0,0,0.3);max-width:calc(100vw - 32px)}
+#snackbar.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#snackbar button{color:#A8C7FA;font-weight:600;font-size:14px}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:160px;background:#303030;color:#fff;font-size:13px;padding:10px 16px;border-radius:9999px;opacity:0;pointer-events:none;transition:opacity 200ms;z-index:71}
+#toast.show{opacity:1}
+
+.placeholderPane{padding:56px 32px;text-align:center;color:var(--text-tertiary)}
+.placeholderPane .big{width:72px;height:72px;border-radius:50%;background:var(--bg-surface-search);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
+.placeholderPane .big svg{width:34px;height:34px;fill:#0B57D0}
+.placeholderPane h3{font-size:17px;font-weight:500;color:var(--text-primary);margin-bottom:8px}
+.placeholderPane p{font-size:14px;line-height:21px}
+
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;transition-duration:120ms !important}
+  #composeScrim.open #composeSheet{animation:fadeOnly 120ms linear}
+  @keyframes fadeOnly{from{opacity:0}to{opacity:1}}
+  .fakeCaret{animation:none}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="previewBadge"><span>PREVIEW — SAMPLE DATA</span></div>
+
+  <!-- Search bar -->
+  <div id="searchWrap">
+    <div id="searchPill">
+      <button class="iconBtn" id="menuBtn" aria-label="Menu"><svg viewBox="0 0 24 24"><path d="M3 18v-2h18v2H3zm0-5v-2h18v2H3zm0-5V6h18v2H3z"/></svg></button>
+      <input id="searchInput" type="text" placeholder="Search in mail" autocomplete="off">
+      <div id="accountAvatar" title="Demo account"><div class="ring"><div class="inner"><div class="face">D</div></div></div></div>
+    </div>
+  </div>
+
+  <!-- Mail pane -->
+  <div id="mailScroll">
+    <div class="pane active" id="paneMail"></div>
+    <div class="pane" id="paneChat">
+      <div class="placeholderPane">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></div>
+        <h3>Chat</h3>
+        <p>Preview placeholder — chat conversations are not part of this sample build.</p>
+      </div>
+    </div>
+    <div class="pane" id="paneMeet">
+      <div class="placeholderPane">
+        <div class="big"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></div>
+        <h3>Meet</h3>
+        <p>Preview placeholder — video meetings are not part of this sample build.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- FAB -->
+  <button id="fab" aria-label="Compose">
+    <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+    <span class="fabLabel">Compose</span>
+  </button>
+
+  <!-- Bottom nav -->
+  <nav id="bottomNav">
+    <button class="navTab active" data-pane="paneMail" aria-label="Mail">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg><span class="navBadge">99+</span></span>
+    </button>
+    <button class="navTab" data-pane="paneChat" aria-label="Chat">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg><span class="navBadge">2</span></span>
+    </button>
+    <button class="navTab" data-pane="paneMeet" aria-label="Meet">
+      <span class="navPill"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></span>
+    </button>
+  </nav>
+</div>
+
+<!-- Drawer -->
+<div id="drawerScrim"></div>
+<aside id="drawer">
+  <h2>Mail — Preview</h2>
+  <button class="folderItem sel" data-folder="inbox"><svg viewBox="0 0 24 24"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>Inbox<span class="cnt" id="inboxCount"></span></button>
+  <button class="folderItem" data-folder="starred"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>Starred<span class="cnt" id="starCount"></span></button>
+  <button class="folderItem" data-folder="sent"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>Sent<span class="cnt" id="sentCount"></span></button>
+  <div class="foot">Gmail-style preview built for Kosher Web.<br>All messages are sample data — not a real mailbox.</div>
+</aside>
+
+<!-- Reader -->
+<div id="reader">
+  <div id="readerBar">
+    <button class="iconBtn" id="readerBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <button class="iconBtn" id="readerStar" aria-label="Star"><svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg></button>
+  </div>
+  <div id="readerBody">
+    <div id="readerSubject"></div>
+    <div id="readerMeta">
+      <div class="avatar" id="readerAvatar">?</div>
+      <div>
+        <div id="readerSender" style="font-size:15px;font-weight:600"></div>
+        <div id="readerTime" style="font-size:12px;color:var(--text-tertiary)"></div>
+      </div>
+    </div>
+    <div id="readerText"></div>
+  </div>
+</div>
+
+<!-- Compose modal -->
+<div id="composeScrim">
+  <div id="composeSheet" role="dialog" aria-label="Compose">
+    <div id="composeHead">
+      <button class="iconBtn" id="composeClose" aria-label="Close"><svg viewBox="0 0 24 24" style="fill:#1F1F1F"><path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg></button>
+      <div id="toolPill">
+        <button class="toolBtn" id="aiBtn" aria-label="Help me write (demo)"><svg viewBox="0 0 24 24"><path d="M19 9l1.25-2.75L23 5l-2.75-1.25L19 1l-1.25 2.75L15 5l2.75 1.25L19 9zm-7.5.5L9 4 6.5 9.5 1 12l5.5 2.5L9 20l2.5-5.5L17 12l-5.5-2.5zM19 15l-1.25 2.75L15 19l2.75 1.25L19 23l1.25-2.75L23 19l-2.75-1.25L19 15z"/></svg></button>
+        <button class="toolBtn" id="attachBtn" aria-label="Attach file"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M16.5 3c-2.76 0-5 2.24-5 5v9.5a3.5 3.5 0 0 0 7 0V8h-2v9.5a1.5 1.5 0 0 1-3 0V8a3 3 0 0 1 6 0v9.5a5.5 5.5 0 0 1-11 0V8c0-3.87 3.13-7 7-7v2z" transform="translate(-3.5 0)"/></svg></button>
+        <button class="toolBtn" id="sendBtn" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+        <button class="toolBtn" id="moreBtn" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+      </div>
+      <div id="moreMenu">
+        <button id="saveDraftBtn">Save draft</button>
+        <button id="discardBtn">Discard draft</button>
+      </div>
+    </div>
+
+    <div class="cRow">
+      <span class="cLabel">To</span>
+      <div id="toField">
+        <span class="fakeCaret" id="fakeCaret"></span>
+        <input id="toInput" type="text" autocomplete="off" aria-label="To">
+      </div>
+      <button class="iconBtn" id="ccBtn" aria-label="Add Cc and Bcc" style="width:40px;height:40px;min-width:40px"><svg id="ccChevron" viewBox="0 0 24 24"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></button>
+    </div>
+    <div id="ccBlock" style="display:none">
+      <div class="cRow cDivider"><span class="cLabel">Cc</span><input class="cInput" id="ccInput" type="text" autocomplete="off"></div>
+      <div class="cRow"><span class="cLabel">Bcc</span><input class="cInput" id="bccInput" type="text" autocomplete="off"></div>
+    </div>
+    <div class="cDivider"></div>
+
+    <div id="suggestHead">Suggestions
+      <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>
+    </div>
+    <div id="suggestRow"></div>
+    <div class="cDivider"></div>
+
+    <div class="cRow">
+      <span class="cLabel">From</span>
+      <span style="font-size:15px;color:var(--text-primary)">demo@kosherweb.app</span>
+      <span style="margin-left:auto;color:var(--text-tertiary)"><svg width="20" height="20" viewBox="0 0 24 24" style="fill:#5E5E5E"><path d="M7.41 8.59 12 13.17l4.59-4.58L18 10l-6 6-6-6 1.41-1.41z"/></svg></span>
+    </div>
+    <div class="cDivider"></div>
+
+    <div class="cRow">
+      <input class="cInput" id="subjectInput" type="text" placeholder="Subject" autocomplete="off" style="padding:0">
+    </div>
+    <div class="cDivider"></div>
+
+    <div id="attachRow"></div>
+    <textarea id="bodyInput" placeholder="Compose email"></textarea>
+  </div>
+</div>
+
+<!-- Discard confirm -->
+<div id="discardScrim">
+  <div id="discardCard">
+    <h3>Discard draft?</h3>
+    <p>Your message hasn't been sent. Save it as a draft, or discard it.</p>
+    <div class="dBtns">
+      <button id="dCancel">Cancel</button>
+      <button id="dDiscard">Discard</button>
+      <button id="dSave">Save draft</button>
+    </div>
+  </div>
+</div>
+
+<div id="snackbar"><span>Message sent</span><button id="undoBtn">Undo</button></div>
+<div id="toast"></div>
+
+<script>
+"use strict";
+/* ================= SAMPLE DATA — all invented ================= */
+const AV_COLORS = {tan:"#C5A25D",steel:"#2B7BB9",orange:"#C85A32",olive:"#C2A649",lav:"#8E7CC3",purple:"#6A1B9A",teal:"#00695C",violet:"#7B1FA2",pink:"#F3E5F5",green:"#689F38"};
+let uid = 100;
+const inbox = [
+ {id:1,sender:"AliExpress",initial:"A",color:"orange",count:3,unread:true,starred:false,time:"9:41 AM",
+  subject:"Your order has shipped",snippet:"Good news — your parcel is on its way and tracking is now available…",
+  body:"Hi there,\n\nGood news! Your sample order has shipped and is on its way.\n\nYou can follow the parcel from the Orders page in the app. Delivery times are estimates only.\n\n(This is sample data in a design preview — no real order exists.)"},
+ {id:2,sender:"Kosher Web Security",initial:"K",color:"steel",unread:true,starred:false,time:"9:12 AM",
+  subject:"Your verification code",snippet:"Use this code to finish signing in. It expires in 10 minutes…",code:"483920",
+  body:"Your sample verification code is shown above.\n\nNever share a real code with anyone. This preview uses an invented code only."},
+ {id:3,sender:"Spring Valley Grocery",initial:"S",color:"olive",unread:true,starred:true,time:"8:03 AM",
+  subject:"This week's circular is here",snippet:"Fresh specials for the whole family — see what's on sale through Thursday…",
+  body:"Our new weekly circular is ready.\n\nSample specials this week: challah, grape juice, and seasonal produce.\n\n(This is sample data in a design preview.)"},
+ {id:4,sender:"Monsey Hardware",initial:"M",color:"tan",unread:false,starred:false,time:"Yesterday",
+  subject:"Your receipt and invoice",snippet:"Thanks for your purchase — your invoice is attached as a PDF…",attach:"invoice-1042.pdf",
+  body:"Thank you for shopping with us.\n\nYour invoice is attached (sample PDF chip — no real file).\n\n(This is sample data in a design preview.)"},
+ {id:5,sender:"Housing Desk",initial:"H",color:"lav",unread:false,starred:false,time:"Yesterday",
+  subject:"Re: Listing inquiry — Spring Valley",snippet:"Thanks for asking. The sample listing is still shown as available…",
+  body:"Thanks for your inquiry.\n\nThe sample listing you asked about is still displayed in the Real Estate section. All listings there are samples for layout.\n\n(This is sample data in a design preview.)"},
+ {id:6,sender:"Kosher Web Deals",initial:"K",color:"steel",unread:true,starred:false,time:"Tue",
+  subject:"Today's Specials just updated",snippet:"New store specials were added this morning — take a look before they end…",
+  body:"Today's Specials were refreshed in this sample inbox.\n\nOpen the Specials section on Kosher Web to see the real board.\n\n(This is sample data in a design preview.)"},
+ {id:7,sender:"Shabbos List",initial:"S",color:"violet",unread:false,starred:true,time:"Mon",
+  subject:"Reminder: finish your Shabbos list",snippet:"A few items on your list are still unchecked for this week…",
+  body:"Friendly reminder: your sample Shabbos list still has unchecked items.\n\n(This is sample data in a design preview.)"},
+ {id:8,sender:"Route 59 Pharmacy",initial:"R",color:"teal",unread:false,starred:false,time:"Dec 12",
+  subject:"Your order is ready for pickup",snippet:"Order #2214 is ready at the counter. Please bring your card…",
+  body:"Your sample order is ready for pickup at the counter.\n\n(This is sample data in a design preview.)"},
+ {id:9,sender:"Tottini Sample Store",initial:"T",color:"orange",unread:false,starred:false,time:"Dec 11",
+  subject:"SALE.SALE.SALE — sample promotion",snippet:"A sample promotions message, like the ones grouped under All promotions…",
+  body:"Sample sale message.\n\n(This is sample data in a design preview.)"}
+];
+const sentBox = [];
+const suggestions = [
+ {name:"Leah Klein",initial:"L",color:"purple",email:"leah.k@example.com"},
+ {name:"Moshe Adler",initial:"M",color:"teal",email:"moshe.a@example.com"},
+ {name:"Bracha Weiss",initial:"B",color:"violet",email:"bracha.w@example.com"},
+ {name:"Family Group",initial:"F",color:"pink",dark:true,email:"family@example.com"},
+ {name:"דוד לוי",initial:"ד",color:"green",email:"dovid.l@example.com"},
+ {name:"Tzipora Blum",initial:"T",color:"olive",email:"tzipora.b@example.com"}
+];
+let folder = "inbox";
+let lastSent = null;
+let toastTimer = null, snackTimer = null;
+
+/* ================= Helpers ================= */
+const $ = s => document.querySelector(s);
+function toast(msg){ const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove("show"),2200); }
+function starSVG(){ return '<svg viewBox="0 0 24 24"><path d="M12 17.27 18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>'; }
+
+/* ================= Inbox render ================= */
+function currentList(){
+  if(folder==="starred") return inbox.filter(m=>m.starred);
+  if(folder==="sent") return sentBox;
+  return inbox;
+}
+function render(){
+  const pane = $("#paneMail");
+  const q = $("#searchInput").value.trim().toLowerCase();
+  let list = currentList();
+  if(q) list = list.filter(m => (m.sender+" "+m.subject+" "+m.snippet).toLowerCase().includes(q));
+  let html = "";
+  if(folder==="inbox" && !q){
+    html += `<div class="promoRow" id="promoRow">
+      <div class="promoIconSlot"><svg viewBox="0 0 24 24"><path d="M21.41 11.58l-9-9A2 2 0 0 0 11 2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 .59 1.42l9 9a2 2 0 0 0 2.82 0l7-7a2 2 0 0 0 0-2.84zM6.5 8A1.5 1.5 0 1 1 8 6.5 1.5 1.5 0 0 1 6.5 8z"/></svg></div>
+      <div style="flex:1;min-width:0"><div class="promoTitle">All promotions</div><div class="promoSub">Ads • Tottini Sample Store - SALE.SALE.SALE</div></div>
+      <span class="promoBadge">50 new</span></div>`;
+  }
+  if(!list.length){
+    html += `<div class="emptyNote">${folder==="sent" ? "Nothing in Sent yet.<br>Messages you send from Compose land here." : folder==="starred" ? "No starred messages yet.<br>Tap a star on any message to keep it here." : "No messages match your search."}</div>`;
+  }
+  for(const m of list){
+    const w = m.unread ? "unread" : "read";
+    let extras = "";
+    if(m.attach) extras += `<span class="attachChip"><span class="pdfBadge">PDF</span><span class="attachLabel">${m.attach}</span></span>`;
+    if(m.code) extras += `<button class="copyChip" data-code="${m.code}"><svg viewBox="0 0 24 24"><path d="M16 1H4a2 2 0 0 0-2 2v14h2V3h12V1zm3 4H8a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h11a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 16H8V7h11v14z"/></svg><span>Copy code: ${m.code}</span></button>`;
+    html += `<div class="rowWrap" data-id="${m.id}">
+      <div class="swipeTray archive">Archive</div><div class="swipeTray delete">Delete</div>
+      <div class="mailRow" data-id="${m.id}">
+        <div class="avatar" style="background:${AV_COLORS[m.color]||'#2B7BB9'}">${m.initial}</div>
+        <div class="rowMain">
+          <div class="rowTop"><span class="sender ${w}">${m.sender}</span>${m.count?`<span class="threadCount">${m.count}</span>`:""}
+            <span class="rowTime"><span class="time ${w}">${m.time}</span><span class="unreadDot ${m.unread?"on":""}"></span></span></div>
+          <div class="subject ${w}">${m.subject}</div>
+          <div class="rowBottom"><div class="rowExtras"><div class="snippet">${m.snippet}</div>${extras}</div>
+          <button class="starBtn ${m.starred?"starred":""}" data-star="${m.id}" aria-label="Star">${starSVG()}</button></div>
+        </div>
+      </div></div>`;
+  }
+  pane.innerHTML = html;
+  $("#inboxCount").textContent = inbox.filter(m=>m.unread).length || "";
+  $("#starCount").textContent = inbox.filter(m=>m.starred).length || "";
+  $("#sentCount").textContent = sentBox.length || "";
+  bindRows();
+}
+
+function bindRows(){
+  document.querySelectorAll(".mailRow").forEach(row=>{
+    let sx=0, dx=0, dragging=false;
+    row.addEventListener("pointerdown", e=>{ sx=e.clientX; dragging=true; row.classList.add("pressed"); });
+    row.addEventListener("pointermove", e=>{
+      if(!dragging) return;
+      dx = e.clientX - sx;
+      if(Math.abs(dx)>6){ row.style.transform=`translateX(${dx}px)`; const wrap=row.parentElement;
+        wrap.querySelector(".archive").style.opacity = dx>0?1:0;
+        wrap.querySelector(".delete").style.opacity = dx<0?1:0; }
+    });
+    const end = e=>{
+      if(!dragging) return; dragging=false; row.classList.remove("pressed");
+      const id = +row.dataset.id;
+      if(dx>110){ archiveMsg(id); }
+      else if(dx<-110){ deleteMsg(id); }
+      else if(Math.abs(dx)<=6){ openReader(id); }
+      row.style.transform=""; dx=0;
+    };
+    row.addEventListener("pointerup", end);
+    row.addEventListener("pointercancel", ()=>{ dragging=false; row.style.transform=""; dx=0; row.classList.remove("pressed"); });
+  });
+  document.querySelectorAll("[data-star]").forEach(btn=>{
+    btn.addEventListener("pointerdown", e=>e.stopPropagation());
+    btn.addEventListener("click", e=>{
+      e.stopPropagation();
+      const m = inbox.find(x=>x.id===+btn.dataset.star) || sentBox.find(x=>x.id===+btn.dataset.star);
+      if(m){ m.starred=!m.starred; btn.classList.toggle("starred",m.starred); btn.classList.remove("pop"); void btn.offsetWidth; btn.classList.add("pop"); }
+      setTimeout(render, 210);
+    });
+  });
+  document.querySelectorAll(".copyChip").forEach(chip=>{
+    chip.addEventListener("pointerdown", e=>e.stopPropagation());
+    chip.addEventListener("click", async e=>{
+      e.stopPropagation();
+      const code = chip.dataset.code;
+      try{ await navigator.clipboard.writeText(code); }catch(_){}
+      const span = chip.querySelector("span");
+      const old = span.textContent;
+      span.textContent = "✓ Copied";
+      setTimeout(()=>{ span.textContent = old; }, 1500);
+    });
+  });
+  const pr = $("#promoRow");
+  if(pr) pr.addEventListener("click", ()=>toast("Promotions — sample group (preview)"));
+}
+
+function archiveMsg(id){
+  const i = inbox.findIndex(m=>m.id===id);
+  if(i>=0){ inbox.splice(i,1); render(); toast("Archived (sample)"); }
+}
+function deleteMsg(id){
+  const i = inbox.findIndex(m=>m.id===id);
+  if(i>=0){ inbox.splice(i,1); render(); toast("Deleted (sample)"); }
+}
+
+/* ================= Reader ================= */
+let readerId = null;
+function openReader(id){
+  const m = inbox.find(x=>x.id===id) || sentBox.find(x=>x.id===id);
+  if(!m) return;
+  readerId = id;
+  m.unread = false;
+  $("#readerSubject").textContent = m.subject;
+  $("#readerSender").textContent = m.sender;
+  $("#readerTime").textContent = m.time + " · to demo@kosherweb.app";
+  const av = $("#readerAvatar");
+  av.textContent = m.initial; av.style.background = AV_COLORS[m.color]||"#2B7BB9";
+  $("#readerText").textContent = m.body || m.snippet;
+  $("#readerStar").style.color = m.starred ? "#FBBC04" : "#5E5E5E";
+  $("#reader").classList.add("open");
+  render();
+}
+$("#readerBack").addEventListener("click", ()=>{ $("#reader").classList.remove("open"); });
+$("#readerStar").addEventListener("click", ()=>{
+  const m = inbox.find(x=>x.id===readerId) || sentBox.find(x=>x.id===readerId);
+  if(m){ m.starred=!m.starred; $("#readerStar").style.color = m.starred ? "#FBBC04" : "#5E5E5E"; render(); }
+});
+
+/* ================= Search / scroll / nav ================= */
+$("#searchInput").addEventListener("input", render);
+$("#mailScroll").addEventListener("scroll", e=>{
+  const el = e.target;
+  $("#searchPill").classList.toggle("scrolled", el.scrollTop>4);
+  const fab = $("#fab");
+  if(el.scrollTop > (fab.dataset.lastTop||0) && el.scrollTop>40) fab.classList.add("collapsed"); else fab.classList.remove("collapsed");
+  fab.dataset.lastTop = el.scrollTop;
+});
+document.querySelectorAll(".navTab").forEach(tab=>{
+  tab.addEventListener("click", ()=>{
+    document.querySelectorAll(".navTab").forEach(t=>t.classList.remove("active"));
+    tab.classList.add("active");
+    document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
+    $("#"+tab.dataset.pane).classList.add("active");
+    $("#fab").style.display = tab.dataset.pane==="paneMail" ? "flex" : "none";
+  });
+});
+$("#accountAvatar").addEventListener("click", ()=>toast("Demo account — preview only"));
+
+/* ================= Drawer ================= */
+const drawer=$("#drawer"), dScrim=$("#drawerScrim");
+function setDrawer(open){ drawer.classList.toggle("open",open); dScrim.classList.toggle("open",open); }
+$("#menuBtn").addEventListener("click", ()=>setDrawer(true));
+dScrim.addEventListener("click", ()=>setDrawer(false));
+document.querySelectorAll(".folderItem").forEach(f=>{
+  f.addEventListener("click", ()=>{
+    folder = f.dataset.folder;
+    document.querySelectorAll(".folderItem").forEach(x=>x.classList.toggle("sel", x===f));
+    setDrawer(false);
+    document.querySelector('.navTab[data-pane="paneMail"]').click();
+    render();
+  });
+});
+
+/* ================= Compose ================= */
+const scrim=$("#composeScrim");
+let recipients = [];
+function renderSuggestions(){
+  $("#suggestRow").innerHTML = suggestions.map((s,i)=>`
+    <div class="sugg" data-sugg="${i}">
+      <div class="sAvatar" style="background:${AV_COLORS[s.color]};${s.dark?"color:#7B1FA2;":""}">${s.initial}</div>
+      <div class="sName" dir="auto">${s.name}</div>
+    </div>`).join("");
+  document.querySelectorAll("[data-sugg]").forEach(el=>{
+    el.addEventListener("click", ()=>{ addRecipient(suggestions[+el.dataset.sugg]); });
+  });
+}
+function addRecipient(s){
+  if(recipients.some(r=>r.email===s.email)) return;
+  recipients.push(s); renderChips(); validateSend();
+}
+function renderChips(){
+  const tf = $("#toField");
+  tf.querySelectorAll(".recipChip").forEach(c=>c.remove());
+  recipients.forEach((r,i)=>{
+    const chip = document.createElement("span");
+    chip.className = "recipChip";
+    chip.innerHTML = `<span class="mini" style="background:${AV_COLORS[r.color]}">${r.initial}</span>${r.name}<button aria-label="Remove">×</button>`;
+    chip.querySelector("button").addEventListener("click", ()=>{ recipients.splice(i,1); renderChips(); validateSend(); });
+    tf.insertBefore(chip, $("#toInput"));
+  });
+  updateCaret();
+}
+function updateCaret(){
+  const empty = recipients.length===0 && !$("#toInput").value;
+  $("#fakeCaret").style.display = empty ? "block" : "none";
+  if(empty) $("#toInput").style.minWidth = "8px"; else $("#toInput").style.minWidth = "90px";
+}
+function composeDirty(){
+  return recipients.length || $("#toInput").value.trim() || $("#subjectInput").value.trim() || $("#bodyInput").value.trim() || $("#ccInput").value.trim() || $("#bccInput").value.trim();
+}
+function validateSend(){
+  const typed = $("#toInput").value.trim();
+  const ok = recipients.length>0 || /.+@.+\..+/.test(typed);
+  $("#sendBtn").classList.toggle("valid", !!ok);
+}
+function openCompose(prefill){
+  scrim.classList.remove("closing"); scrim.classList.add("open");
+  if(prefill){
+    recipients = prefill.recipients||[]; renderChips();
+    $("#subjectInput").value = prefill.subject||"";
+    $("#bodyInput").value = prefill.body||"";
+  }
+  validateSend(); updateCaret();
+}
+function closeCompose(anim=true){
+  if(!anim){ scrim.classList.remove("open","closing"); return; }
+  scrim.classList.add("closing");
+  setTimeout(()=>scrim.classList.remove("open","closing"), 200);
+}
+function resetCompose(){
+  recipients = []; renderChips();
+  ["toInput","ccInput","bccInput","subjectInput","bodyInput"].forEach(id=>$("#"+id).value="");
+  $("#ccBlock").style.display="none"; $("#ccChevron").classList.remove("open");
+  $("#attachRow").innerHTML=""; $("#attachRow").classList.remove("on");
+  validateSend(); updateCaret();
+}
+$("#fab").addEventListener("click", ()=>openCompose());
+$("#toInput").addEventListener("input", ()=>{ validateSend(); updateCaret(); });
+$("#toInput").addEventListener("keydown", e=>{
+  if(e.key==="Enter" || e.key===","){
+    const v = $("#toInput").value.trim().replace(/,$/,"");
+    if(/.+@.+\..+/.test(v)){ e.preventDefault(); addRecipient({name:v, initial:v[0].toUpperCase(), color:"steel", email:v}); $("#toInput").value=""; validateSend(); updateCaret(); }
+  }
+});
+$("#ccBtn").addEventListener("click", ()=>{
+  const b = $("#ccBlock"); const open = b.style.display!=="block";
+  b.style.display = open ? "block" : "none";
+  $("#ccChevron").classList.toggle("open", open);
+});
+$("#attachBtn").addEventListener("click", ()=>{
+  const row = $("#attachRow"); row.classList.add("on");
+  const chip = document.createElement("span");
+  chip.className = "attachChip";
+  chip.innerHTML = `<span class="pdfBadge">PDF</span><span class="attachLabel">sample-attachment.pdf</span><button style="color:var(--text-tertiary);font-size:14px">×</button>`;
+  chip.querySelector("button").addEventListener("click", ()=>{ chip.remove(); if(!row.children.length) row.classList.remove("on"); });
+  row.appendChild(chip);
+  toast("Sample attachment added (no real file)");
+});
+$("#aiBtn").addEventListener("click", ()=>toast("Writing help is a demo in this preview"));
+$("#moreBtn").addEventListener("click", e=>{ e.stopPropagation(); $("#moreMenu").classList.toggle("open"); });
+document.addEventListener("click", e=>{ if(!e.target.closest("#moreMenu") && !e.target.closest("#moreBtn")) $("#moreMenu").classList.remove("open"); });
+
+function requestClose(){
+  if(composeDirty()){ $("#discardScrim").classList.add("open"); }
+  else { closeCompose(); resetCompose(); }
+}
+$("#composeClose").addEventListener("click", requestClose);
+scrim.addEventListener("click", e=>{ if(e.target===scrim) requestClose(); });
+$("#dCancel").addEventListener("click", ()=>$("#discardScrim").classList.remove("open"));
+$("#dDiscard").addEventListener("click", ()=>{ $("#discardScrim").classList.remove("open"); closeCompose(); resetCompose(); });
+function saveDraft(){
+  $("#discardScrim").classList.remove("open"); $("#moreMenu").classList.remove("open");
+  closeCompose(); toast("Draft saved (sample — kept in this preview only)");
+}
+$("#dSave").addEventListener("click", saveDraft);
+$("#saveDraftBtn").addEventListener("click", saveDraft);
+$("#discardBtn").addEventListener("click", ()=>{ $("#moreMenu").classList.remove("open"); requestClose(); });
+
+$("#sendBtn").addEventListener("click", ()=>{
+  const typed = $("#toInput").value.trim();
+  if(typed && /.+@.+\..+/.test(typed)){ addRecipient({name:typed, initial:typed[0].toUpperCase(), color:"steel", email:typed}); $("#toInput").value=""; }
+  if(!recipients.length){ toast("Add a recipient first"); $("#toInput").focus(); return; }
+  const msg = {
+    id: ++uid,
+    sender: "To: " + recipients.map(r=>r.name).join(", "),
+    initial: "Y", color: "steel", unread:false, starred:false,
+    time: "Now",
+    subject: $("#subjectInput").value.trim() || "(no subject)",
+    snippet: ($("#bodyInput").value.trim() || "").slice(0,80),
+    body: $("#bodyInput").value,
+    recipients: recipients.slice()
+  };
+  sentBox.unshift(msg); lastSent = msg;
+  closeCompose(); resetCompose();
+  if(folder!=="sent") render(); else render();
+  const sb = $("#snackbar"); sb.classList.add("show");
+  clearTimeout(snackTimer);
+  snackTimer = setTimeout(()=>sb.classList.remove("show"), 4500);
+});
+$("#undoBtn").addEventListener("click", ()=>{
+  $("#snackbar").classList.remove("show");
+  if(!lastSent) return;
+  const i = sentBox.findIndex(m=>m.id===lastSent.id);
+  if(i>=0) sentBox.splice(i,1);
+  const draft = { recipients:lastSent.recipients||[], subject:lastSent.subject==="(no subject)"?"":lastSent.subject, body:lastSent.body||"" };
+  lastSent = null;
+  render();
+  openCompose(draft);
+});
+
+renderSuggestions();
+render();
+updateCaret();
+</script>
+</body>
+</html>
