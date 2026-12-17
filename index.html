@@ -235,6 +235,64 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:160px;background:#303030;color:#fff;font-size:13px;padding:10px 16px;border-radius:9999px;opacity:0;pointer-events:none;transition:opacity 200ms;z-index:71}
 #toast.show{opacity:1}
 
+/* ---------- Chat (Google Chat-style layout, sample) ---------- */
+.chatSecHead{display:flex;align-items:center;justify-content:space-between;padding:18px 20px 6px;font-size:13px;font-weight:600;color:var(--text-secondary);letter-spacing:.2px}
+.miniAdd{width:28px;height:28px;border-radius:50%;font-size:18px;color:var(--text-secondary);display:flex;align-items:center;justify-content:center}
+.miniAdd:active{background:rgba(0,0,0,.06)}
+.chatRow{display:flex;align-items:center;padding:10px 20px;cursor:pointer;gap:14px}
+.chatRow:active{background:var(--bg-row-pressed)}
+.chatRow .cAvatar{position:relative;width:44px;height:44px;min-width:44px}
+.chatRow .cAvatar .avatar{margin:0;width:44px;height:44px;font-size:19px}
+.presence{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:#188038;border:2px solid #fff}
+.chatRowMain{flex:1;min-width:0}
+.chatRowName{font-size:15px;color:var(--text-primary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatRowName.unread{font-weight:700}
+.chatRowSnip{font-size:13px;color:var(--text-tertiary);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chatRowSnip a{color:#0B57D0;text-decoration:none}
+.chatRowTime{font-size:12px;color:var(--text-tertiary);flex:0 0 auto}
+.chatUnread{background:var(--bg-badge-red);color:#fff;font-size:10px;font-weight:700;height:16px;min-width:16px;padding:0 5px;border-radius:9999px;display:inline-flex;align-items:center;justify-content:center;margin-left:6px}
+#newChatBtn{position:absolute;right:16px;bottom:84px;height:48px;padding:0 22px;border-radius:9999px;background:#fff;color:var(--text-primary);box-shadow:var(--shadow-fab);font-size:15px;font-weight:600;display:none;align-items:center;z-index:30;border:1px solid #E0E3E1}
+#newChatBtn:active{background:#F0F4F9}
+#chatView{position:fixed;inset:0;background:#fff;z-index:36;display:none;flex-direction:column}
+#chatView.open{display:flex}
+#chatHead{display:flex;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid var(--border-row-divider)}
+#chatHead .cAvatar{position:relative;width:40px;height:40px;min-width:40px}
+#chatHead .cAvatar .avatar{margin:0;width:40px;height:40px;font-size:17px}
+#chatTitle{flex:1;min-width:0}
+#chatName{font-size:16px;font-weight:600;line-height:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#chatStatus{font-size:12px;color:#188038}
+#chatMsgs{flex:1;overflow-y:auto;padding:12px 0 16px;background:linear-gradient(180deg,#FDFDFB,#F4F8FC)}
+.chatDay{text-align:center;font-size:12px;color:var(--text-tertiary);margin:8px 0 4px}
+.bRow{display:flex;gap:8px;padding:0 14px;margin-top:10px;align-items:flex-end}
+.bRow.me{justify-content:flex-end}
+.bAvatar{width:28px;height:28px;min-width:28px;border-radius:50%;color:#fff;font-size:13px;font-weight:500;display:flex;align-items:center;justify-content:center}
+.bCol{max-width:75%}
+.bName{font-size:12px;color:var(--text-tertiary);margin:0 0 3px 4px}
+.bubble{padding:9px 13px;border-radius:18px;font-size:15px;line-height:21px;white-space:pre-wrap;word-break:break-word}
+.bRow.them .bubble{background:#fff;border:1px solid #E3E7EC;border-bottom-left-radius:6px;color:var(--text-primary)}
+.bRow.me .bubble{background:#D3E3FD;border-bottom-right-radius:6px;color:#001D35}
+.bTime{font-size:11px;color:var(--text-tertiary);margin-top:3px}
+.bRow.me .bTime{text-align:right}
+.bubble img{max-width:210px;width:100%;border-radius:12px;display:block}
+.bubble a{color:#0B57D0}
+#chatComposer{display:flex;align-items:flex-end;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:#fff}
+#chatPill{flex:1;display:flex;align-items:center;background:#F0F4F9;border-radius:9999px;padding:2px 4px;min-height:46px}
+#chatPill .iconBtn{width:40px;height:40px;min-width:40px}
+#chatInput{flex:1;font-size:15px;padding:0 4px;min-width:0}
+#chatSend{width:44px;height:44px;min-width:44px;border-radius:50%;background:#188038;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
+#chatSend svg{width:20px;height:20px;fill:#fff}
+#chatSend:active{transform:scale(.94)}
+#emojiRow{display:none;gap:4px;padding:0 16px 10px;background:#fff;flex-wrap:wrap}
+#emojiRow.open{display:flex}
+#emojiRow button{font-size:22px;width:40px;height:40px}
+#pickerScrim{position:fixed;inset:0;background:var(--bg-scrim);z-index:55;display:none;align-items:flex-end;justify-content:center}
+#pickerScrim.open{display:flex}
+#pickerSheet{background:#fff;width:min(560px,100vw);border-radius:20px 20px 0 0;padding:18px 8px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow-y:auto}
+#pickerSheet h3{font-size:16px;font-weight:600;padding:0 14px 10px}
+.pickRow{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;text-align:left;font-size:15px;background:none;border:none;cursor:pointer;color:var(--text-primary)}
+.pickRow:active{background:var(--bg-row-pressed)}
+.pickRow .avatar{margin:0}
+
 .placeholderPane{padding:56px 32px;text-align:center;color:var(--text-tertiary)}
 .placeholderPane .big{width:72px;height:72px;border-radius:50%;background:var(--bg-surface-search);display:flex;align-items:center;justify-content:center;margin:0 auto 16px}
 .placeholderPane .big svg{width:34px;height:34px;fill:#0B57D0}
@@ -266,11 +324,11 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
   <div id="mailScroll">
     <div class="pane active" id="paneMail"></div>
     <div class="pane" id="paneChat">
-      <div class="placeholderPane">
-        <div class="big"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2z"/></svg></div>
-        <h3>Chat</h3>
-        <p>Preview placeholder — chat conversations are not part of this sample build.</p>
-      </div>
+      <div class="chatSecHead"><span>Direct Messages</span><button class="miniAdd" id="dmAdd" aria-label="New direct message">+</button></div>
+      <div id="dmList"></div>
+      <div class="chatSecHead"><span>Spaces</span><button class="miniAdd" id="spAdd" aria-label="New space">+</button></div>
+      <div id="spList"></div>
+      <div class="emptyNote" style="padding-top:14px">Sample chats for layout — not real conversations.</div>
     </div>
     <div class="pane" id="paneMeet">
       <div class="placeholderPane">
@@ -286,6 +344,7 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
     <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
     <span class="fabLabel">Compose</span>
   </button>
+  <button id="newChatBtn">New Chat</button>
 
   <!-- Bottom nav -->
   <nav id="bottomNav">
@@ -328,6 +387,35 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
     </div>
     <div id="readerText"></div>
   </div>
+</div>
+
+<!-- Chat conversation view -->
+<div id="chatView">
+  <div id="chatHead">
+    <button class="iconBtn" id="chatBack" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></button>
+    <div class="cAvatar"><div class="avatar" id="chatAvatar">?</div><span class="presence" id="chatPresence"></span></div>
+    <div id="chatTitle"><div id="chatName"></div><div id="chatStatus">Active</div></div>
+    <button class="iconBtn" id="chatVideo" aria-label="Video call"><svg viewBox="0 0 24 24"><path d="M17 10.5V7a1 1 0 0 0-1-1H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 4v-11l-4 4z"/></svg></button>
+    <button class="iconBtn" id="chatCall" aria-label="Call"><svg viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.02-.24 11.4 11.4 0 0 0 3.57.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02l-2.2 2.2z"/></svg></button>
+    <button class="iconBtn" id="chatSearchBtn" aria-label="Search in conversation"><svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27a6.5 6.5 0 1 0-.7.7l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0A4.5 4.5 0 1 1 14 9.5 4.5 4.5 0 0 1 9.5 14z"/></svg></button>
+    <button class="iconBtn" id="chatMore" aria-label="More options"><svg viewBox="0 0 24 24"><path d="M12 8a2 2 0 1 0 0-4 2 2 0 0 0 0 4zm0 2a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm0 6a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+  </div>
+  <div id="chatMsgs"></div>
+  <div id="emojiRow"></div>
+  <div id="chatComposer">
+    <div id="chatPill">
+      <button class="iconBtn" id="chatEmoji" aria-label="Emoji"><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-3.5 6A1.75 1.75 0 1 1 7 9.75 1.75 1.75 0 0 1 8.5 8zm7 0A1.75 1.75 0 1 1 14 9.75 1.75 1.75 0 0 1 15.5 8zM12 18.5c-2.47 0-4.63-1.34-5.8-3.34a.75.75 0 0 1 1.3-.75c.9 1.53 2.6 2.59 4.5 2.59s3.6-1.06 4.5-2.59a.75.75 0 1 1 1.3.75c-1.17 2-3.33 3.34-5.8 3.34z"/></svg></button>
+      <input id="chatInput" type="text" placeholder="Type a message..." autocomplete="off">
+      <button class="iconBtn" id="chatAttach" aria-label="Attach photo"><svg viewBox="0 0 24 24" style="transform:rotate(-45deg)"><path d="M16.5 3c-2.76 0-5 2.24-5 5v9.5a3.5 3.5 0 0 0 7 0V8h-2v9.5a1.5 1.5 0 0 1-3 0V8a3 3 0 0 1 6 0v9.5a5.5 5.5 0 0 1-11 0V8c0-3.87 3.13-7 7-7v2z" transform="translate(-3.5 0)"/></svg></button>
+    </div>
+    <button id="chatSend" aria-label="Send"><svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg></button>
+  </div>
+</div>
+<input type="file" id="chatImgPicker" accept="image/*" multiple hidden>
+
+<!-- New chat contact picker -->
+<div id="pickerScrim">
+  <div id="pickerSheet"><h3>New chat — choose a contact</h3><div id="pickerList"></div></div>
 </div>
 
 <!-- Compose modal -->
@@ -591,7 +679,7 @@ $("#readerStar").addEventListener("click", ()=>{
 });
 
 /* ================= Search / scroll / nav ================= */
-$("#searchInput").addEventListener("input", render);
+$("#searchInput").addEventListener("input", ()=>{ if(activePane==="paneChat") renderChats(); else render(); });
 $("#mailScroll").addEventListener("scroll", e=>{
   const el = e.target;
   $("#searchPill").classList.toggle("scrolled", el.scrollTop>4);
@@ -605,7 +693,11 @@ document.querySelectorAll(".navTab").forEach(tab=>{
     tab.classList.add("active");
     document.querySelectorAll(".pane").forEach(p=>p.classList.remove("active"));
     $("#"+tab.dataset.pane).classList.add("active");
-    $("#fab").style.display = tab.dataset.pane==="paneMail" ? "flex" : "none";
+    activePane = tab.dataset.pane;
+    $("#fab").style.display = activePane==="paneMail" ? "flex" : "none";
+    $("#newChatBtn").style.display = activePane==="paneChat" ? "flex" : "none";
+    $("#searchInput").placeholder = activePane==="paneChat" ? "Search in chat" : "Search in mail";
+    if(activePane==="paneChat") renderChats();
   });
 });
 $("#accountAvatar").addEventListener("click", ()=>toast("Demo account — preview only"));
@@ -777,12 +869,116 @@ $("#undoBtn").addEventListener("click", ()=>{
   openCompose(draft);
 });
 
+/* ================= Chat (sample conversations) ================= */
+let activePane = "paneMail";
+let currentChat = null;
+const chats = [
+ {id:"c1",name:"Moshe Adler",initial:"M",color:"teal",active:true,unread:2,time:"9:50 AM",space:false,msgs:[
+   {from:"them",text:"Hi! Is the sample listing in Spring Valley still open?",time:"9:41 AM"},
+   {from:"me",text:"Yes, it is still shown in the Real Estate section.",time:"9:45 AM"},
+   {from:"them",text:"Great — I put the details here: https://kosherweb.app",time:"9:50 AM"}]},
+ {id:"c2",name:"Dovid Levi",initial:"ד",color:"green",active:false,unread:0,time:"Yesterday",space:false,msgs:[
+   {from:"them",text:"Did you see this week's circular?",time:"Yesterday"},
+   {from:"me",text:"Yes — the specials look good this week.",time:"Yesterday"}]},
+ {id:"c3",name:"Family Group",initial:"F",color:"pink",dark:true,active:true,unread:0,time:"Tue",space:true,msgs:[
+   {from:"them",text:"Reminder: the Shabbos list closes Thursday night.",time:"Tue"}]},
+ {id:"c4",name:"Kosher Web Team",initial:"K",color:"steel",active:true,unread:0,time:"Mon",space:true,msgs:[
+   {from:"them",text:"New specials were posted this morning.",time:"Mon"}]}
+];
+function chatSnippet(c){
+  const m = c.msgs[c.msgs.length-1];
+  if(!m) return "No messages yet";
+  return (m.from==="me" ? "You: " : "") + (m.img ? "Photo" : m.text);
+}
+function renderChats(){
+  const q = activePane==="paneChat" ? $("#searchInput").value.trim().toLowerCase() : "";
+  const match = c => !q || c.name.toLowerCase().includes(q);
+  const row = c => `<div class="chatRow" data-chat="${c.id}">
+      <div class="cAvatar"><div class="avatar" style="background:${AV_COLORS[c.color]};${c.dark?"color:#7B1FA2;":""}">${c.initial}</div>${c.active?'<span class="presence"></span>':""}</div>
+      <div class="chatRowMain"><div class="chatRowName ${c.unread?"unread":""}">${c.name}</div><div class="chatRowSnip">${linkify(chatSnippet(c))}</div></div>
+      <div class="chatRowTime">${c.time}${c.unread?`<span class="chatUnread">${c.unread}</span>`:""}</div></div>`;
+  $("#dmList").innerHTML = chats.filter(c=>!c.space && match(c)).map(row).join("") || '<div class="emptyNote">No chats match.</div>';
+  $("#spList").innerHTML = chats.filter(c=>c.space && match(c)).map(row).join("");
+  document.querySelectorAll("[data-chat]").forEach(r=>r.addEventListener("click", ()=>openChat(r.dataset.chat)));
+  const total = chats.reduce((a,c)=>a+(c.unread||0),0);
+  const badge = document.querySelector('.navTab[data-pane="paneChat"] .navBadge');
+  if(badge){ badge.textContent = total || ""; badge.style.display = total ? "flex" : "none"; }
+}
+function renderChatMsgs(){
+  const c = chats.find(x=>x.id===currentChat); if(!c) return;
+  let html = '<div class="chatDay">Today</div>';
+  for(const m of c.msgs){
+    const inner = m.img ? `<img src="${m.img}" alt="">` : linkify(m.text);
+    if(m.from==="them"){
+      html += `<div class="bRow them"><div class="bAvatar" style="background:${AV_COLORS[c.color]};${c.dark?"color:#7B1FA2;":""}">${c.initial}</div><div class="bCol"><div class="bName">${c.name}</div><div class="bubble">${inner}</div><div class="bTime">${m.time}</div></div></div>`;
+    } else {
+      html += `<div class="bRow me"><div class="bCol"><div class="bubble">${inner}</div><div class="bTime">${m.time}</div></div></div>`;
+    }
+  }
+  const box = $("#chatMsgs"); box.innerHTML = html; box.scrollTop = box.scrollHeight;
+}
+function openChat(id){
+  const c = chats.find(x=>x.id===id); if(!c) return;
+  currentChat = id;
+  c.unread = 0;
+  $("#chatName").textContent = c.name;
+  $("#chatStatus").textContent = c.active ? "Active" : "Last seen recently";
+  $("#chatStatus").style.color = c.active ? "#188038" : "var(--text-tertiary)";
+  const av = $("#chatAvatar");
+  av.textContent = c.initial; av.style.background = AV_COLORS[c.color]; av.style.color = c.dark ? "#7B1FA2" : "#fff";
+  $("#chatPresence").style.display = c.active ? "block" : "none";
+  $("#chatView").classList.add("open");
+  renderChatMsgs(); renderChats();
+}
+$("#chatBack").addEventListener("click", ()=>{ $("#chatView").classList.remove("open"); currentChat = null; });
+function sendChat(){
+  const v = $("#chatInput").value.trim(); if(!v || !currentChat) return;
+  const c = chats.find(x=>x.id===currentChat);
+  c.msgs.push({from:"me", text:v, time:"Now"}); c.time = "Now";
+  $("#chatInput").value = "";
+  renderChatMsgs(); renderChats();
+}
+$("#chatSend").addEventListener("click", sendChat);
+$("#chatInput").addEventListener("keydown", e=>{ if(e.key==="Enter") sendChat(); });
+$("#chatAttach").addEventListener("click", ()=>$("#chatImgPicker").click());
+$("#chatImgPicker").addEventListener("change", e=>{
+  const files = Array.from(e.target.files||[]); e.target.value = "";
+  if(!currentChat) return;
+  const c = chats.find(x=>x.id===currentChat);
+  let added = false;
+  files.forEach(f=>{ if(f.type.startsWith("image/")){ c.msgs.push({from:"me", img:URL.createObjectURL(f), time:"Now"}); added = true; } });
+  if(added){ c.time = "Now"; renderChatMsgs(); renderChats(); }
+});
+const EMOJIS = ["😀","😂","👍","🙏","✅","🎉","❤️","🔥"];
+$("#emojiRow").innerHTML = EMOJIS.map(e=>`<button data-emoji="${e}">${e}</button>`).join("");
+document.querySelectorAll("[data-emoji]").forEach(b=>b.addEventListener("click", ()=>{ $("#chatInput").value += b.dataset.emoji; $("#chatInput").focus(); }));
+$("#chatEmoji").addEventListener("click", ()=>$("#emojiRow").classList.toggle("open"));
+["chatVideo","chatCall","chatSearchBtn","chatMore"].forEach(id=>$("#"+id).addEventListener("click", ()=>toast("Sample chat — calls and search are layout only in this preview")));
+function openPicker(){
+  $("#pickerList").innerHTML = suggestions.map((s,i)=>`<button class="pickRow" data-pick="${i}"><span class="avatar" style="background:${AV_COLORS[s.color]};${s.dark?"color:#7B1FA2;":""}">${s.initial}</span>${s.name}</button>`).join("");
+  document.querySelectorAll("[data-pick]").forEach(b=>b.addEventListener("click", ()=>{
+    const s = suggestions[+b.dataset.pick];
+    let c = chats.find(x=>x.name===s.name);
+    if(!c){ c = {id:"c"+(++uid), name:s.name, initial:s.initial, color:s.color, dark:!!s.dark, active:true, unread:0, time:"Now", space:false, msgs:[]}; chats.unshift(c); }
+    $("#pickerScrim").classList.remove("open");
+    renderChats(); openChat(c.id);
+  }));
+  $("#pickerScrim").classList.add("open");
+}
+$("#pickerScrim").addEventListener("click", e=>{ if(e.target.id==="pickerScrim") e.target.classList.remove("open"); });
+$("#newChatBtn").addEventListener("click", openPicker);
+$("#dmAdd").addEventListener("click", openPicker);
+$("#spAdd").addEventListener("click", ()=>toast("Sample — spaces are layout only in this preview"));
+
 renderSuggestions();
 render();
+renderChats();
 updateCaret();
 const _qs = new URLSearchParams(location.search);
 if(_qs.has("compose")) openCompose();
 if(_qs.has("read")) openReader(+_qs.get("read"));
+if(_qs.has("chat")) document.querySelector('.navTab[data-pane="paneChat"]').click();
+if(_qs.has("chatopen")){ document.querySelector('.navTab[data-pane="paneChat"]').click(); openChat(_qs.get("chatopen")); }
 </script>
 </body>
 </html>
