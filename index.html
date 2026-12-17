@@ -279,9 +279,13 @@ input,textarea{font-family:inherit;border:none;outline:none;background:none;colo
 #chatPill{flex:1;display:flex;align-items:center;background:#F0F4F9;border-radius:9999px;padding:2px 4px;min-height:46px}
 #chatPill .iconBtn{width:40px;height:40px;min-width:40px}
 #chatInput{flex:1;font-size:15px;padding:0 4px;min-width:0}
-#chatSend{width:44px;height:44px;min-width:44px;border-radius:50%;background:#188038;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(0,0,0,.25)}
-#chatSend svg{width:20px;height:20px;fill:#fff}
-#chatSend:active{transform:scale(.94)}
+#chatSend{width:44px;height:44px;min-width:44px;border-radius:50%;background:#D3E3FD;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 3px rgba(11,87,208,.35);transition:transform .3s cubic-bezier(.34,1.8,.64,1)}
+#chatSend svg{width:20px;height:20px;fill:#0B57D0}
+#chatSend:active{transform:scale(.8)}
+@keyframes bubbleIn{0%{transform:scale(.7) translateY(8px);opacity:0}60%{transform:scale(1.04) translateY(0)}100%{transform:scale(1);opacity:1}}
+.bRow:last-child{animation:bubbleIn .38s cubic-bezier(.34,1.56,.64,1)}
+#emojiRow button{transition:transform .25s cubic-bezier(.34,1.8,.64,1)}
+#emojiRow button:active{transform:scale(1.35)}
 #emojiRow{display:none;gap:4px;padding:0 16px 10px;background:#fff;flex-wrap:wrap}
 #emojiRow.open{display:flex}
 #emojiRow button{font-size:22px;width:40px;height:40px}
@@ -936,6 +940,7 @@ function sendChat(){
   const c = chats.find(x=>x.id===currentChat);
   c.msgs.push({from:"me", text:v, time:"Now"}); c.time = "Now";
   $("#chatInput").value = "";
+  $("#emojiRow").classList.remove("open");
   renderChatMsgs(); renderChats();
 }
 $("#chatSend").addEventListener("click", sendChat);
@@ -953,6 +958,10 @@ const EMOJIS = ["😀","😂","👍","🙏","✅","🎉","❤️","🔥"];
 $("#emojiRow").innerHTML = EMOJIS.map(e=>`<button data-emoji="${e}">${e}</button>`).join("");
 document.querySelectorAll("[data-emoji]").forEach(b=>b.addEventListener("click", ()=>{ $("#chatInput").value += b.dataset.emoji; $("#chatInput").focus(); }));
 $("#chatEmoji").addEventListener("click", ()=>$("#emojiRow").classList.toggle("open"));
+document.addEventListener("click", e=>{
+  const row = $("#emojiRow");
+  if(row.classList.contains("open") && !e.target.closest("#emojiRow") && !e.target.closest("#chatEmoji")) row.classList.remove("open");
+});
 ["chatVideo","chatCall","chatSearchBtn","chatMore"].forEach(id=>$("#"+id).addEventListener("click", ()=>toast("Sample chat — calls and search are layout only in this preview")));
 function openPicker(){
   $("#pickerList").innerHTML = suggestions.map((s,i)=>`<button class="pickRow" data-pick="${i}"><span class="avatar" style="background:${AV_COLORS[s.color]};${s.dark?"color:#7B1FA2;":""}">${s.initial}</span>${s.name}</button>`).join("");
