@@ -746,6 +746,7 @@ $("#undoBtn").addEventListener("click", ()=>{
 renderSuggestions();
 render();
 updateCaret();
+if(new URLSearchParams(location.search).has("compose")) openCompose();
 </script>
 </body>
 </html>
